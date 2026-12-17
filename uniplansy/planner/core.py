@@ -113,31 +113,33 @@ class Planner[World_Type]:
             )
             if selected_plan is None:
                 break
+            self.planning_context.notes["new decomposer uids"] = []
             if selected_decomposer is None:
+                self.planning_context.notes["new plan uids"] = []
                 if not (selected_plan.uid in self.planning_context.decomposer_context_by_uid):
                     self.planning_context.decomposer_context_by_uid[selected_plan.uid] = {}
                 parent_uid_node: UIDNode = self.planning_context.plan_uid_node_by_uid[selected_plan.uid]
                 if not (selected_plan.uid in self.planning_context.decomposer_uid_node_by_uid):
                     self.planning_context.decomposer_uid_node_by_uid[selected_plan.uid] = {}
-                self.planning_context.notes["new decomposer uids"] = []
                 for current_decomposer in self.decomposers:
-                    deltas: PlanDeltas = current_decomposer.estimate_deltas(selected_plan, world)
-                    new_decomposer_context: DecomposerContext = DecomposerContext(decomposer=current_decomposer, )
-                    new_decomposer_context.notes["deltas"] = deltas
-                    new_uid_node: UIDNode = UIDNode(uid=current_decomposer.uid, parent=parent_uid_node)
-                    parent_uid_node.children.append(new_uid_node)
-                    self.planning_context.decomposer_context_by_uid[selected_plan.uid][
-                        current_decomposer.uid] = new_decomposer_context
-                    self.planning_context.decomposer_uid_node_by_uid[selected_plan.uid][
-                        current_decomposer.uid] = new_uid_node
-                    self.planning_context.notes["new decomposer uids"].append(
-                        (selected_plan.uid, current_decomposer.uid))
+                    if current_decomposer.applicable(selected_plan, world):
+                        deltas: PlanDeltas = current_decomposer.estimate_deltas(selected_plan, world)
+                        new_decomposer_context: DecomposerContext = DecomposerContext(decomposer=current_decomposer, )
+                        new_decomposer_context.notes["deltas"] = deltas
+                        new_uid_node: UIDNode = UIDNode(uid=current_decomposer.uid, parent=parent_uid_node)
+                        parent_uid_node.children.append(new_uid_node)
+                        self.planning_context.decomposer_context_by_uid[selected_plan.uid][
+                            current_decomposer.uid] = new_decomposer_context
+                        self.planning_context.decomposer_uid_node_by_uid[selected_plan.uid][
+                            current_decomposer.uid] = new_uid_node
+                        self.planning_context.notes["new decomposer uids"].append(
+                            (selected_plan.uid, current_decomposer.uid))
             else:
                 new_plans: List[Plan] = selected_decomposer.decompose_tasks(selected_plan, world)
                 if not (selected_plan.uid in self.planning_context.decomposer_uid_node_by_uid):
                     self.planning_context.decomposer_uid_node_by_uid[selected_plan.uid] = {}
                 if not (selected_decomposer.uid in self.planning_context.decomposer_uid_node_by_uid[selected_plan.uid]):
-                    parent_parent_uid_node =self.planning_context.plan_uid_node_by_uid[
+                    parent_parent_uid_node = self.planning_context.plan_uid_node_by_uid[
                         selected_plan.uid]
                     new_decomposer_uid_node: UIDNode = UIDNode(uid=selected_decomposer.uid,
                                                                parent=self.planning_context.plan_uid_node_by_uid[

@@ -64,17 +64,10 @@ class TestDecomposer(Decomposer[TestWorld]):
 def test_simple_workflow():
     plan_comparison_strategy = BasicPlanComparisonStrategy(
         order=[
-            PlanComparisonStrategyToken.motivation_over_estimated_cost,
-            PlanComparisonStrategyToken.motivation_over_min_cost,
-            PlanComparisonStrategyToken.motivation_over_max_cost,
-            PlanComparisonStrategyToken.motivation,
-            PlanComparisonStrategyToken.estimated_cost,
-            PlanComparisonStrategyToken.min_cost,
-            PlanComparisonStrategyToken.max_cost,
-            PlanComparisonStrategyToken.satisfied_percentage_average_asc,
-            PlanComparisonStrategyToken.satisfied_percentage_median_asc,
-            PlanComparisonStrategyToken.tasks_fully_satisfied_percentage_asc,
-            PlanComparisonStrategyToken.concrete_action_percentage_asc
+            PlanComparisonStrategyToken.satisfied_percentage_average_des,
+            PlanComparisonStrategyToken.satisfied_percentage_median_des,
+            PlanComparisonStrategyToken.tasks_fully_satisfied_percentage_des,
+            PlanComparisonStrategyToken.concrete_action_percentage_des
         ]
     )
     planning_strategy = GreedyPlanningStrategy(
@@ -91,4 +84,7 @@ def test_simple_workflow():
         decomposers={TestGoal(), TestDecomposer()}
     )
     world = TestWorld()
-    test_planner.resume_planning(world=world)
+    selected_plan: Plan = test_planner.resume_planning(world=world)
+    assert selected_plan is not None
+    assert len(selected_plan.nodes_by_UID) == 2
+    assert len(selected_plan.tasks_by_UID) == 1
